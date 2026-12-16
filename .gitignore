@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & cached features
+data/
+*.zip
+*.npz
+*.npy
+*.pt
+*.pth
+
+# Experiment outputs (keep tracked summary logs in docs/)
+outputs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
