@@ -245,3 +245,103 @@ def augment_oversample_tail(
     y_out = np.concatenate([y, np.asarray(aug_labels, dtype=y.dtype)])
     perm = rng.permutation(len(y_out))
     return X_out[perm], y_out[perm]
+
+
+def apply_balancing_strategy(
+    strategy: str,
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    styles_train: np.ndarray,
+    head_cap: int = 120,
+    tail_target: int = 25,
+    random_state: int = 42,
+    train_images: list[Image.Image] | None = None,
+    feature_fn: Callable[[Image.Image], np.ndarray] | None = None,
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    """Dispatch any supported train-only balancing strategy.
+
+    Returns:
+        (X_resampled, y_resampled, use_balanced_class_weight)
+    """
+    strat = strategy.lower().strip()
+
+    if strat == "baseline":
+        return X_train, y_train, False
+    if strat == "class_weight_balanced":
+        return X_train, y_train, True
+    if strat == "undersample_random":
+        X_r, y_r = random_undersample_head(X_train, y_train, cap=head_cap, random_state=random_state)
+        return X_r, y_r, False
+    if strat == "undersample_style":
+        X_r, y_r = style_stratified_undersample_head(
+            X_train, y_train, styles_train, cap=head_cap, random_state=random_state
+        )
+        return X_r, y_r, False
+    if strat == "undersample_cluster":
+        X_r, y_r = cluster_undersample_head(X_train, y_train, cap=head_cap, random_state=random_state)
+        return X_r, y_r, False
+    if strat == "oversample_random":
+        X_r, y_r = random_oversample_tail(X_train, y_train, target=tail_target, random_state=random_state)
+        return X_r, y_r, False
+    if strat == "oversample_smote":
+        X_r, y_r = smote_oversample_tail(
+            X_train, y_train, target=tail_target, k_neighbors=3, random_state=random_state
+        )
+        return X_r, y_r, False
+    if strat == "oversample_augment":
+        if train_images is None or feature_fn is None:
+            raise ValueError("`oversample_augment` requires `train_images` and `feature_fn`.")
+        X_r, y_r = augment_oversample_tail(
+            X_train, train_images, y_train, feature_fn=feature_fn, target=tail_target, random_state=random_state
+        )
+        return X_r, y_r, False
+    if strat == "hybrid_style_smote":
+        X_u, y_u = style_stratified_undersample_head(
+            X_train, y_train, styles_train, cap=head_cap, random_state=random_state
+        )
+        X_r, y_r = smote_oversample_tail(
+            X_u, y_u, target=tail_target, k_neighbors=3, random_state=random_state
+        )
+        return X_r, y_r, False
+    if strat == "hybrid_style_augment":
+        if train_images is None or feature_fn is None:
+            raise ValueError("`hybrid_style_augment` requires `train_images` and `feature_fn`.")
+        # Step 1: style-stratified undersampling of Head classes (keeps Tail untouched)
+        rng = np.random.default_rng(random_state)
+        keep_idx: list[np.ndarray] = []
+        for cls in np.unique(y_train):
+            idx = np.where(y_train == cls)[0]
+            if len(idx) <= head_cap:
+                keep_idx.append(idx)
+                continue
+            cls_styles = styles_train[idx]
+            u_styles, counts = np.unique(cls_styles, return_counts=True)
+            alloc = np.maximum(1, np.floor((counts / counts.sum()) * head_cap).astype(int))
+            while alloc.sum() > head_cap:
+                largest = int(np.argmax(alloc))
+                if alloc[largest] > 1:
+                    alloc[largest] -= 1
+                else:
+                    break
+            while alloc.sum() < head_cap:
+                slack = counts - alloc
+                if slack.max() <= 0:
+                    break
+                alloc[int(np.argmax(slack))] += 1
+            parts = [
+                rng.choice(idx[cls_styles == s], size=min(int(n), int((cls_styles == s).sum())), replace=False)
+                for s, n in zip(u_styles, alloc)
+            ]
+            keep_idx.append(np.concatenate(parts))
+        sel = np.concatenate(keep_idx)
+        X_sub = X_train[sel]
+        y_sub = y_train[sel]
+        imgs_sub = [train_images[int(i)] for i in sel]
+        # Step 2: safe image augmentation on Tail classes
+        X_r, y_r = augment_oversample_tail(
+            X_sub, imgs_sub, y_sub, feature_fn=feature_fn, target=tail_target, random_state=random_state
+        )
+        return X_r, y_r, False
+
+    raise ValueError(f"Unknown balancing strategy: {strategy}")
+

@@ -13,20 +13,25 @@ from sklearn.svm import LinearSVC, SVC
 from sklearn.tree import DecisionTreeClassifier
 
 
-def build_model(name: str, random_state: int = 42) -> Pipeline:
+def build_model(
+    name: str,
+    random_state: int = 42,
+    C: float = 1.0,
+    alpha: float = 1e-4,
+) -> Pipeline:
     """Return a scikit-learn Pipeline for the requested classical ML model."""
     key = name.lower().strip()
 
     if key == "linear_svc":
         return make_pipeline(
             Normalizer(norm="l2"),
-            LinearSVC(C=1.0, random_state=random_state, dual=True),
+            LinearSVC(C=C, random_state=random_state, dual=True),
         )
     if key == "linear_svc_balanced":
         return make_pipeline(
             Normalizer(norm="l2"),
             LinearSVC(
-                C=1.0,
+                C=C,
                 class_weight="balanced",
                 random_state=random_state,
                 dual=True,
@@ -37,7 +42,7 @@ def build_model(name: str, random_state: int = 42) -> Pipeline:
             Normalizer(norm="l2"),
             SGDClassifier(
                 loss="hinge",
-                alpha=1e-4,
+                alpha=alpha,
                 max_iter=1000,
                 random_state=random_state,
                 n_jobs=-1,
@@ -48,7 +53,7 @@ def build_model(name: str, random_state: int = 42) -> Pipeline:
             Normalizer(norm="l2"),
             SGDClassifier(
                 loss="hinge",
-                alpha=1e-4,
+                alpha=alpha,
                 class_weight="balanced",
                 max_iter=1000,
                 random_state=random_state,
@@ -59,7 +64,7 @@ def build_model(name: str, random_state: int = 42) -> Pipeline:
         return make_pipeline(
             Normalizer(norm="l2"),
             LogisticRegression(
-                C=5.0,
+                C=C,
                 max_iter=500,
                 random_state=random_state,
             ),
@@ -68,7 +73,7 @@ def build_model(name: str, random_state: int = 42) -> Pipeline:
         return make_pipeline(
             Normalizer(norm="l2"),
             LogisticRegression(
-                C=5.0,
+                C=C,
                 class_weight="balanced",
                 max_iter=500,
                 random_state=random_state,
@@ -130,11 +135,10 @@ def build_model(name: str, random_state: int = 42) -> Pipeline:
             )
         )
     if key == "svc_linear":
-        # Kept for direct comparison with the initial notebook (slower One-vs-One)
         return make_pipeline(
             StandardScaler(),
             PCA(n_components=0.90, random_state=random_state),
-            SVC(kernel="linear", C=1.0, random_state=random_state),
+            SVC(kernel="linear", C=C, random_state=random_state),
         )
 
     raise ValueError(f"Unknown model name: {name}")
