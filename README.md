@@ -30,7 +30,7 @@ mmm-hieroglyph-ml/
 │   ├── run_track1_tuning.py             # Track 1B: Strict Train / Val / Test hyperparameter tuning
 │   └── run_track2_loso.py               # Track 2: LOSO with balancing + HOG vs. Frozen Pretrained Embeddings
 └── notebooks/
-    └── MMM_ML_Colab_Starter.ipynb       # Google Colab Pro end-to-end starter notebook
+    └── MMM_Hieroglyph_ML_Experiments.ipynb # Google Colab Pro end-to-end experiment notebook
 ```
 
 ## Quickstart
@@ -50,4 +50,4 @@ python experiments/run_track2_loso.py --data "d:\AB.H\Downloads\MMM (1).zip" --m
 ```
 
 ### Google Colab Pro
-Open `notebooks/MMM_ML_Colab_Starter.ipynb`, mount Google Drive (or upload `MMM (1).zip`), and run Track 1A, Track 1B, and Track 2 (including `HOG` vs. frozen `ConvNeXt` / `DINOv2` embeddings with `.npz` caching).
+Open `notebooks/MMM_Hieroglyph_ML_Experiments.ipynb` directly in Colab, upload `MMM.zip` (or mount Google Drive), and run Track 1A, Track 1B, and Track 2 (`HOG` vs. frozen `ConvNeXt-B` / `DINOv2` embeddings with `.npz` caching).
