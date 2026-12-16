@@ -144,6 +144,11 @@ def run_track2_loso(
             f"WeightedF1={metrics['overall_weighted_f1']:.4f} ({elapsed:.1f}s)"
         )
 
+        # Incremental checkpoint after each style fold
+        if output_csv is not None:
+            output_csv.parent.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame(rows).to_csv(output_csv, index=False)
+
     res_df = pd.DataFrame(rows)
     print(
         f"[Track 2 LOSO] MEAN +/- STD -> "
@@ -153,8 +158,6 @@ def run_track2_loso(
     )
 
     if output_csv is not None:
-        output_csv.parent.mkdir(parents=True, exist_ok=True)
-        res_df.to_csv(output_csv, index=False)
         print(f"[Track 2 LOSO] Saved results to {output_csv}")
     return res_df
 

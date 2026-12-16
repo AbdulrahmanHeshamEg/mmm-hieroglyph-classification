@@ -162,17 +162,22 @@ def run_track1_cv(
             f"TailF1={summary['tail_macro_f1_fmt']} ({elapsed:.1f}s)"
         )
 
+        # Incremental checkpoint after every strategy so progress is never lost
+        if output_dir is not None:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame(fold_rows).to_csv(
+                output_dir / f"track1_{model_name}_{n_splits}fold_details.csv", index=False
+            )
+            pd.DataFrame(summary_rows).to_csv(
+                output_dir / f"track1_{model_name}_{n_splits}fold_summary.csv", index=False
+            )
+
     folds_df = pd.DataFrame(fold_rows)
     summary_df = pd.DataFrame(summary_rows)
 
     if output_dir is not None:
-        output_dir.mkdir(parents=True, exist_ok=True)
-        folds_path = output_dir / f"track1_{model_name}_{n_splits}fold_details.csv"
-        summary_path = output_dir / f"track1_{model_name}_{n_splits}fold_summary.csv"
-        folds_df.to_csv(folds_path, index=False)
-        summary_df.to_csv(summary_path, index=False)
-        print(f"[Track 1] Saved fold details to {folds_path}")
-        print(f"[Track 1] Saved Mean +/- Std summary to {summary_path}")
+        print(f"[Track 1] Saved fold details to {output_dir / f'track1_{model_name}_{n_splits}fold_details.csv'}")
+        print(f"[Track 1] Saved Mean +/- Std summary to {output_dir / f'track1_{model_name}_{n_splits}fold_summary.csv'}")
 
     return summary_df, folds_df
 
