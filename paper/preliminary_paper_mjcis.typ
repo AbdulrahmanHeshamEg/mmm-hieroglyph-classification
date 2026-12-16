@@ -1,169 +1,150 @@
-// Mansoura Journal for Computer and Information Sciences (MJCIS) Style — Preliminary Research Paper
+// Mansoura Journal for Computer and Information Sciences (MJCIS) Style — Preliminary Draft
 
 #set document(
-  title: "Evaluating Classical Machine Learning Limits on Long-Tailed, Cross-Style Egyptian Hieroglyph Classification",
-  author: "Faculty of Computers and Information, Mansoura University",
+  title: "Classical Machine Learning for Egyptian Hieroglyph Classification Across Diverse Writing Styles",
+  author: ("Abdulrahman Ehab", "Abdulrahman Hesham", "Bishoy Nabil"),
 )
 
 #set page(
   paper: "a4",
-  margin: (top: 2.1cm, bottom: 2.0cm, left: 1.75cm, right: 1.75cm),
+  margin: (top: 2.0cm, bottom: 2.0cm, left: 1.8cm, right: 1.8cm),
   header: context {
-    if counter(page).get().first() == 1 {
-      align(center)[
-        #set text(size: 8pt, fill: rgb("#495057"), style: "italic")
-        Preliminary Research Paper — Formatted per Mansoura Journal for Computer and Information Sciences (MJCIS) Style
-        #v(-4pt)
-        #line(length: 100%, stroke: 0.4pt + rgb("#adb5bd"))
-      ]
-    } else {
+    if counter(page).get().first() > 1 {
       grid(
         columns: (1fr, auto),
-        align(left)[#text(size: 7.5pt, fill: rgb("#495057"), style: "italic")[Evaluating Classical ML Limits on Long-Tailed, Cross-Style Egyptian Hieroglyph Classification]],
-        align(right)[#text(size: 7.5pt, fill: rgb("#495057"))[MJCIS Style — Preliminary Draft]]
+        align(left)[#text(size: 8pt, style: "italic")[Classical Machine Learning for Egyptian Hieroglyph Classification Across Diverse Writing Styles]],
+        align(right)[#text(size: 8pt)[#counter(page).display()]]
       )
-      v(-4pt)
-      line(length: 100%, stroke: 0.4pt + rgb("#ced4da"))
+      v(-5pt)
+      line(length: 100%, stroke: 0.4pt + black)
     }
   },
-  footer: context [
-    #line(length: 100%, stroke: 0.4pt + rgb("#ced4da"))
-    #v(-4pt)
-    #grid(
-      columns: (1fr, auto),
-      align(left)[#text(size: 7.5pt, fill: rgb("#6c757d"))[Faculty of Computers and Information, Mansoura University, Egypt]],
-      align(right)[#text(size: 7.5pt, fill: rgb("#495057"))[Page #counter(page).display("1 of 1", both: true)]]
-    )
-  ],
+  footer: context {
+    if counter(page).get().first() == 1 {
+      align(center)[#text(size: 8pt)[1]]
+    }
+  },
 )
 
 #set text(
   font: "Times New Roman",
   size: 9.5pt,
   lang: "en",
-  fill: rgb("#111111"),
+  fill: black,
 )
 
 #set par(
   justify: true,
-  leading: 0.58em,
-  spacing: 0.65em,
+  leading: 0.55em,
+  spacing: 0.6em,
 )
 
 #set heading(numbering: "1.1")
 #show heading.where(level: 1): it => {
   v(0.65em)
-  set text(size: 10.5pt, weight: "bold", fill: rgb("#102a43"))
+  set text(size: 10pt, weight: "bold", fill: black)
   block(breakable: false)[
-    #if it.numbering != none [#upper(counter(heading).display()) #h(0.4em)]#upper(it.body)
+    #if it.numbering != none [#counter(heading).display(). #h(0.25em)]#upper(it.body)
   ]
-  v(0.25em)
+  v(0.2em)
 }
 #show heading.where(level: 2): it => {
-  v(0.45em)
-  set text(size: 9.5pt, weight: "bold", style: "italic", fill: rgb("#1f3b5c"))
+  v(0.4em)
+  set text(size: 9.5pt, weight: "bold", style: "italic", fill: black)
   block(breakable: false)[
-    #counter(heading).display() #h(0.35em) #it.body
+    #counter(heading).display() #h(0.25em) #it.body
   ]
   v(0.15em)
 }
 
 #show figure.where(kind: table): set figure.caption(position: top)
 #show figure.caption: it => {
-  set text(size: 8.2pt, fill: rgb("#333333"))
+  set text(size: 8.3pt, fill: black)
   set par(justify: true, leading: 0.45em)
   it
 }
 
-// ---------------- TITLE & AUTHOR HEADER (FULL WIDTH) ----------------
+// ---------------- TITLE & EQUAL AUTHORS ----------------
 #align(center)[
-  #v(0.2em)
-  #text(size: 15pt, weight: "bold", fill: rgb("#102a43"))[
-    Evaluating Classical Machine Learning Limits on Long-Tailed, Cross-Style Egyptian Hieroglyph Classification
+  #text(size: 14.5pt, weight: "bold")[
+    Classical Machine Learning for Egyptian Hieroglyph \
+    Classification Across Diverse Writing Styles
   ]
   #v(0.55em)
-  #text(size: 10pt, weight: "bold")[
-    [Author 1 Name]#super[1], [Author 2 Name]#super[1], [Author 3 Name]#super[1]
+  #text(size: 10pt)[
+    Abdulrahman Ehab#super[\*], Abdulrahman Hesham#super[\*], Bishoy Nabil#super[\*]
   ]
   #v(0.2em)
-  #text(size: 8.8pt, style: "italic", fill: rgb("#343a40"))[
-    #super[1]Department of Computer Science / Machine Learning Course Project, Faculty of Computers and Information, Mansoura University, Mansoura, Egypt \
-    Corresponding author: [author\@std.mans.edu.eg]
-  ]
-]
-
-#v(0.5em)
-
-// ---------------- ABSTRACT & KEYWORDS (FULL WIDTH) ----------------
-#block(
-  width: 100%,
-  inset: (x: 10pt, y: 8pt),
-  fill: rgb("#f8f9fa"),
-  stroke: (top: 1pt + rgb("#102a43"), bottom: 1pt + rgb("#102a43")),
-)[
-  #text(size: 9.5pt, weight: "bold", fill: rgb("#102a43"))[Abstract — ]
-  #text(size: 9pt)[
-    Automated classification of ancient Egyptian hieroglyphs poses two compounded challenges: severe long-tailed class imbalance across hundreds of Gardiner signs and substantial stylistic domain shift across diverse writing media, including printed texts, handwritten manuscripts, and weathered stone carvings. Although recent benchmarks rely heavily on fine-tuned deep neural networks, the empirical boundaries of lightweight classical machine learning (ML) pipelines under both long-tailed and unseen-style regimes remain underexplored. This preliminary study presents a structured, leakage-free experimental framework on the Mystic Multisource Monoglyphs (MMM) dataset (16,015 images across 516 Gardiner classes and 10 writing styles). Our methodology is organized into two complementary tracks. In Track 1 (Long-Tail Imbalance), we filter ultra-rare classes (< 5 images) to retain 456 classes (15,880 images), partition them into Head (50+ images, 53 classes), Medium (20–49, 65 classes), and Tail (5–19, 338 classes) buckets, and evaluate strictly train-only balancing strategies—including style-stratified undersampling, SMOTE, hieroglyph-safe image augmentation, hybrid sampling, and cost-sensitive weighting—across classical ML classifiers. Preliminary verification using Histogram of Oriented Gradients (HOG) with linear SVM confirms that overall accuracy obscures rare-class failure: cost-sensitive weighting decreases overall accuracy by 2.05% while boosting Tail F1 by +7.40%, SMOTE raises Tail F1 by +8.13% (0.6491 to 0.7304), and style-stratified undersampling reduces training size by 31% while improving Macro-F1 (+2.74%). In Track 2 (Cross-Style Generalization), we stress-test classical classifiers under a Leave-One-Style-Out (LOSO) protocol and isolate the feature-representation bottleneck by comparing hand-crafted HOG features against frozen pretrained visual embeddings fed into identical classical classifiers. This paper establishes the research formulation, methodology, verified preliminary benchmarks, and validation roadmap for the complete study.
-  ]
-  #v(0.4em)
-  #text(size: 8.8pt, weight: "bold", fill: rgb("#102a43"))[Keywords: ]
   #text(size: 8.8pt, style: "italic")[
-    Egyptian Hieroglyph Classification; Long-Tailed Learning; Classical Machine Learning; Class Imbalance; Cross-Style Generalization; Leave-One-Style-Out (LOSO).
+    Faculty of Computers and Information, Mansoura University, Mansoura, Egypt
   ]
 ]
 
-#v(0.6em)
+#v(0.45em)
+#line(length: 100%, stroke: 0.5pt + black)
+#v(0.35em)
+
+// ---------------- ABSTRACT & KEYWORDS (SHORT, CLEAR, HIGH-LEVEL) ----------------
+#text(size: 9pt)[
+  *Abstract.* Egyptian hieroglyph recognition is normally evaluated with fine-tuned deep neural networks, leaving the practical limits of classical machine learning largely unmeasured. Using the multi-style MMM dataset, this preliminary study investigates how classical classifiers behave under severe class imbalance and unseen writing styles. We group signs into three frequency tiers to compare train-only balancing strategies against an unmodified baseline, then test cross-style generalization by holding out entire writing styles during evaluation. Early results show that overall accuracy hides rare-sign errors, while train-only balancing improves rare-class performance without leaking test data.
+]
+
+#v(0.35em)
+#text(size: 8.8pt)[
+  *Keywords:* #emph[Egyptian Hieroglyph Classification; Long-Tailed Learning; Classical Machine Learning; Class Imbalance; Cross-Style Generalization; Leave-One-Style-Out (LOSO).]
+]
+
+#v(0.35em)
+#line(length: 100%, stroke: 0.5pt + black)
+#v(0.55em)
 
 // ---------------- TWO-COLUMN MAIN BODY ----------------
 #show: rest => columns(2, gutter: 0.55cm, rest)
 
 = Introduction
 
-Digitizing ancient Egyptian hieroglyphs is a foundational step toward computational Egyptology, enabling automated indexing, statistical linguistic analysis, and accessible archival preservation @golyadkin2025mmm. Unlike modern printed scripts, hieroglyphic signs—standardized under the Gardiner sign list—exhibit extreme visual diversity driven by historical period, scribe idiosyncrasy, and physical medium. The same semantic sign may appear as a crisp digital Unicode glyph, an ink-drawn manuscript stroke, or a heavily eroded temple relief.
+Digitizing ancient Egyptian hieroglyphs supports computational Egyptology, text indexing, and cultural preservation @golyadkin2025mmm. Unlike printed modern alphabets, Gardiner signs vary sharply across time periods, scribes, and physical surfaces. One sign can appear as a clean digital glyph, an ink stroke on paper, or a worn relief carved in stone.
 
-Recent computer vision research has addressed hieroglyph classification primarily through fine-tuned deep learning architectures @barucci2021hieroglyphs @golyadkin2025mmm. While such models achieve strong performance, they require substantial GPU resources and large fine-tuning budgets. In contrast, classical machine learning (ML) pipelines combining hand-crafted descriptors (such as Histogram of Oriented Gradients, HOG @dalal2005hog) with linear or ensemble classifiers remain attractive for resource-constrained settings, interpretability, and educational benchmarking. Yet the true empirical limits of classical ML on multi-style, long-tailed hieroglyph datasets are frequently misrepresented by two common methodological pitfalls: (1) evaluating exclusively on random in-domain splits where training and test sets share identical writing styles, and (2) reporting overall accuracy alone, which hides systematic failure on rare classes @he2009imbalanced @zhang2023longtail.
+Most recent work treats hieroglyph recognition with fine-tuned deep neural networks @barucci2021hieroglyphs @golyadkin2025mmm. Those models perform well but require heavy GPU training. Classical pipelines based on hand-crafted features like Histogram of Oriented Gradients (HOG) @dalal2005hog and linear or tree-based classifiers remain lightweight and easy to inspect. However, classical results on multi-style datasets are often misleading for two reasons: random train-test splits mix the same writing styles into both sets, and overall accuracy hides poor performance on rare signs @he2009imbalanced @zhang2023longtail.
 
-To investigate these boundaries systematically, this preliminary study formulates three research questions:
-- *RQ1 (Long-Tail Behavior):* How do classical ML classifiers perform across Head, Medium, and Tail Gardiner sign frequencies, and to what extent does overall accuracy mask rare-class degradation?
-- *RQ2 (Leakage-Free Balancing):* Among train-only resampling, hieroglyph-safe augmentation, hybrid sampling, and cost-sensitive weighting, which strategy maximizes Tail F1 with minimal loss on Head classes?
-- *RQ3 (Cross-Style Bottleneck):* Under Leave-One-Style-Out (LOSO) evaluation on unseen writing styles, is performance collapse caused by the classical classifier itself or by the representational limits of hand-crafted features compared to frozen pretrained visual embeddings?
+This preliminary study addresses three direct questions:
+- *RQ1:* How do classical classifiers behave across Head, Medium, and Tail sign frequencies, and how much does overall accuracy mask Tail errors?
+- *RQ2:* Which train-only balancing method best lifts Tail F1 with the least drop on Head classes?
+- *RQ3:* Under unseen writing styles (LOSO), is the drop caused by the classical classifier or by HOG features compared to frozen pretrained embeddings?
 
-Our preliminary contributions are fourfold: (1) a three-bucket frequency evaluation protocol (`Head`, `Medium`, `Tail`) on the MMM dataset; (2) a strictly leakage-free balancing pipeline introducing *style-stratified Head undersampling* and *hieroglyph-safe image augmentation*; (3) verified initial benchmarks demonstrating the accuracy-versus-Macro-F1 trade-off; and (4) a controlled two-track roadmap isolating classical classifier limits from feature representation limits.
+We contribute a three-tier frequency evaluation protocol on MMM, a leakage-free balancing pipeline with style-stratified undersampling and hieroglyph-safe augmentation, verified baseline benchmarks, and a two-track plan for full cross-style testing.
 
 = Related Work
 
-== Automated Egyptian Hieroglyph Recognition
+== Egyptian Hieroglyph Classification
 
-Early automated recognition systems relied on hand-crafted shape descriptors and retrieval-based classical models. Franken and van Gemert @franken2013hieroglyph introduced the widely used Glyph dataset and combined HOG-style shape descriptors with language-model-assisted retrieval to recognize carved signs from a single monument. Later work shifted toward convolutional neural networks (CNNs); for example, Barucci et al. @barucci2021hieroglyphs proposed deep CNN architectures tailored to segmented hieroglyphs and demonstrated clear gains over earlier hand-crafted pipelines on relatively homogeneous corpora.
+Early recognition systems paired hand-crafted shape features with retrieval or classical classifiers. Franken and van Gemert @franken2013hieroglyph built the Glyph dataset from a single monument and combined HOG-like descriptors with language-model context. Later studies adopted convolutional neural networks; Barucci et al. @barucci2021hieroglyphs trained dedicated CNNs on segmented glyphs and outperformed earlier classical pipelines on relatively uniform data.
 
-More recently, Golyadkin et al. @golyadkin2025mmm introduced the *Mystic Multisource Monoglyphs (MMM)* dataset—spanning 10 distinct writing styles across printed, handwritten, and stone-carved sources—and evaluated near-state-of-the-art fine-tuned backbones (e.g., ConvNeXt, SwinV2, ResNet, and EfficientNet). Their study revealed substantial performance drops under cross-style evaluation, underscoring the severity of domain shift. However, their benchmark focused exclusively on fine-tuned deep neural networks, leaving the systematic evaluation of classical ML pipelines and long-tail resampling strategies on MMM unexplored.
+Golyadkin et al. @golyadkin2025mmm introduced the Mystic Multisource Monoglyphs (MMM) dataset covering 10 writing styles across printed, handwritten, and stone-carved sources. They benchmarked fine-tuned backbones (ConvNeXt, SwinV2, ResNet, EfficientNet) and showed sharp accuracy drops on unseen styles. Because their study focused only on fine-tuned deep networks, the behavior of classical ML and long-tail resampling on MMM remains open.
 
-== Long-Tailed Learning and Resampling Pitfalls
+== Class Imbalance and Data Leakage
 
-Real-world visual recognition datasets naturally follow long-tailed distributions where a few frequent classes dominate the sample count while hundreds of rare classes contain only a handful of examples @zhang2023longtail. Classical remedies fall into three categories @he2009imbalanced: (1) *undersampling* majority classes, (2) *oversampling* minority classes via replication or synthetic interpolation such as SMOTE @chawla2002smote, and (3) *cost-sensitive learning* via inverse-frequency class weights.
+Visual datasets in the wild follow long-tailed distributions where a few frequent classes dominate while most classes have very few images @zhang2023longtail. Standard ML remedies include majority undersampling, minority oversampling such as SMOTE @chawla2002smote, and cost-sensitive class weights @he2009imbalanced. A frequent mistake is applying oversampling before splitting the data, which leaks near-duplicate samples into the test set and produces inflated scores @vandewiele2021leakage. Every resampling step in our pipeline runs strictly on the training split.
 
-A critical methodological hazard in imbalanced learning is *data leakage*: applying oversampling or synthetic generation before train-test splitting places near-duplicate samples across both partitions, producing artificially inflated accuracy @vandewiele2021leakage. Our pipeline enforces strict train-only resampling inside every fold to guarantee unbiased evaluation.
+== Domain Shift and Frozen Features
 
-== Cross-Style Generalization and Frozen Probing
+Hand-crafted gradient features like HOG @dalal2005hog are sensitive to stone noise, background texture, and contrast changes across media. Self-supervised vision models such as DINOv2 @oquab2024dinov2 capture shape structure without task fine-tuning. Passing frozen embeddings into the same classical classifiers lets us test whether cross-style failure comes from the features or the classifier.
 
-When visual models encounter unseen domains, hand-crafted gradient descriptors such as HOG @dalal2005hog are sensitive to surface texture, stone erosion, and background contrast. Self-supervised vision transformers such as DINOv2 @oquab2024dinov2 learn geometry- and structure-aware representations without task-specific fine-tuning. Feeding frozen pretrained embeddings into the *same* classical linear classifiers provides a clean scientific control to separate classifier capacity from feature invariance.
+= Dataset and Problem Setup
 
-= Dataset and Problem Formulation
-
-== The MMM Dataset Structure
-
-We conduct our study on the Mystic Multisource Monoglyphs (MMM) dataset @golyadkin2025mmm, comprising *16,015* square PNG images across *516* unique Gardiner classes and *10* stylistic sources grouped into three media categories (Table 1). Nine sources are stored in single-channel grayscale (`L`), whereas only `UNC` (synthetic Unicode typography) is stored in 3-channel `RGB`. Image dimensions vary widely (from `5×5` to `273×273` pixels), reflecting diverse source resolutions.
+The MMM dataset @golyadkin2025mmm contains 16,015 square PNG images across 516 Gardiner classes and 10 writing styles (Table 1). Nine styles are grayscale (`L`), while `UNC` (digital Unicode glyphs) is stored in `RGB`. Image sizes range from `5×5` to `273×273` pixels.
 
 #figure(
   placement: auto,
-  caption: [Overview of the 10 writing styles in the MMM dataset @golyadkin2025mmm, grouped by physical medium.],
+  caption: [Summary of the 10 writing styles in MMM @golyadkin2025mmm.],
   table(
     columns: (auto, auto, auto, auto, auto),
-    inset: 3.5pt,
+    inset: 3.2pt,
     align: (left, left, right, right, center),
-    stroke: (x: none, y: 0.4pt + rgb("#adb5bd")),
-    fill: (_, row) => if row == 0 { rgb("#e9ecef") } else { none },
+    stroke: none,
+    table.hline(stroke: 0.8pt),
     [*Medium*], [*Style*], [*Images*], [*Classes*], [*Mode*],
+    table.hline(stroke: 0.5pt),
     [Printed], [`UNC`], [2,755], [515], [`RGB`],
     [Printed], [`MED`], [1,387], [142], [`L`],
     [Printed], [`DEN`], [1,129], [218], [`L`],
@@ -174,96 +155,95 @@ We conduct our study on the Mystic Multisource Monoglyphs (MMM) dataset @golyadk
     [Physical], [`GLH`], [4,030], [171], [`L`],
     [Physical], [`STN`], [854], [150], [`L`],
     [Physical], [`BAH`], [360], [103], [`L`],
+    table.hline(stroke: 0.5pt),
     [*Total*], [*10*], [*16,015*], [*516*], [—],
+    table.hline(stroke: 0.8pt),
   ),
 )
 
-== Three-Bucket Long-Tail Partitioning
-
-Class frequencies in MMM are heavily skewed: the most frequent signs (`X1`: 1,027 images; `N35`: 1,022) outnumber rare signs by three orders of magnitude, while 60 classes contain fewer than 5 images (including `Y9` with a single image). To enable reliable 5-fold stratified evaluation while preserving 99.16% of the corpus, Track 1 retains the *456* classes with $n >= 5$ images (*15,880* images) and partitions them into three frequency regimes (Fig. 1):
-- *Head (`50+` images):* 53 classes (11.6% of classes, dominating total sample volume).
-- *Medium (`20–49` images):* 65 classes (14.3% of classes).
-- *Tail (`5–19` images):* 338 classes (*74.1%* of all evaluated classes).
+Class counts are heavily skewed: `X1` (1,027 images) and `N35` (1,022) dominate, while 60 classes have fewer than 5 images (including `Y9` with 1 image). To support 5-fold stratified evaluation while keeping 99.16% of the dataset, Track 1 keeps the 456 classes with $n >= 5$ images (15,880 images) and splits them into three tiers (Fig. 1):
+- *Head (50+ images):* 53 classes (11.6% of classes).
+- *Medium (20–49 images):* 65 classes (14.3% of classes).
+- *Tail (5–19 images):* 338 classes (74.1% of classes).
 
 #figure(
   placement: top,
   scope: "parent",
-  image("figures/fig1_dataset_distribution.png", width: 96%),
-  caption: [Empirical structure of the MMM dataset: (a) log-scale long-tail frequency curve across all 516 Gardiner classes showing the Head, Medium, Tail, and Excluded regimes; (b) image distribution across the 10 writing styles grouped by physical medium.],
+  image("figures/fig1_dataset_distribution.png", width: 94%),
+  caption: [MMM dataset structure: (a) log-scale class frequency curve across all 516 signs with Head, Medium, Tail, and Excluded regions; (b) image counts across the 10 writing styles.],
 )
 
-= Proposed Methodology
+= Methodology
 
-== Preprocessing and Feature Extraction
+== Preprocessing and Features
 
-To remove redundant 3-channel overhead from grayscale sources, all images are unified to single-channel grayscale (`L`), contrast-normalized, and resized to `64×64` pixels. We evaluate three feature representations:
-1. *Raw Pixels + PCA (Reference):* Flattened normalized pixel vectors compressed via Principal Component Analysis (95% explained variance).
-2. *HOG (Primary Classical Representation):* Histogram of Oriented Gradients @dalal2005hog producing a 1,764-dimensional L2-normalized shape descriptor that captures local stroke orientation while suppressing global illumination shifts.
-3. *Frozen Pretrained Embeddings (Track 2 Control):* Single-pass feature extraction from a frozen vision backbone (e.g., DINOv2 @oquab2024dinov2 or ConvNeXt) with *no* fine-tuning, used strictly to isolate feature-extraction limits from classical classifier limits under domain shift.
+All images are converted to single-channel grayscale (`L`), contrast-normalized, and resized to `64×64`. Unifying to grayscale avoids tripling feature size on the nine grayscale folders. We consider three representations:
+1. *Raw Pixels + PCA:* Flattened pixels compressed to 95% variance as a simple reference.
+2. *HOG:* 1,764-dimensional L2-normalized gradient descriptors @dalal2005hog capturing local stroke angles.
+3. *Frozen Pretrained Embeddings (Track 2):* Single-pass features from a frozen backbone (DINOv2 @oquab2024dinov2 or ConvNeXt) with no fine-tuning, used only as a controlled feature comparison.
 
-== Leakage-Free Imbalance Handling (Track 1)
+== Train-Only Imbalance Strategies (Track 1)
 
-All resampling and augmentation operations are executed *exclusively on training partitions* ($X_"train"$) to prevent data leakage @vandewiele2021leakage. Test folds remain 100% unmodified. We compare five families of balancing strategies:
-- *Head Undersampling (`head_cap`):* Capping Head classes using Random Undersampling, Cluster-based selection, and our proposed *Style-Stratified Undersampling*, which downsamples majority classes proportionally across the 10 styles so rare media (such as `BAH`) are never erased by chance.
-- *Feature-Space Oversampling (`tail_target`):* Random Oversampling (ROS) and SMOTE @chawla2002smote with adaptive $k$-neighbors for low-count Tail classes.
-- *Hieroglyph-Safe Image Augmentation:* Visual oversampling of Tail images using semantically valid perturbations: mild rotation ($plus.minus 10 degree$) with background-matched border fill, small translation ($plus.minus 8\%$), slight scaling (0.90–1.10×), gentle brightness/contrast shifts, and mild erosion/noise. Vertical flips and 90°/180° rotations are strictly forbidden because they alter Gardiner sign identity.
-- *Hybrid Sampling:* Combining style-stratified Head undersampling with Tail augmentation or SMOTE.
-- *Algorithm-Level Weighting:* Applying inverse-frequency `class_weight="balanced"` directly in the classifier objective without altering training sample counts.
+Every balancing method runs strictly on $X_"train"$ while test data stays untouched @vandewiele2021leakage:
+- *Head Undersampling:* Random, cluster-based, and *style-stratified undersampling*, which caps Head classes proportionally across styles so smaller media like `BAH` are not dropped by chance.
+- *Feature Oversampling:* Random oversampling and SMOTE @chawla2002smote with adaptive $k$-neighbors for small Tail classes.
+- *Hieroglyph-Safe Augmentation:* Mild rotation ($plus.minus 10 degree$) with background-matched fill, small shifts ($plus.minus 8\%$), scaling (0.90–1.10×), and light brightness/noise changes. Vertical flips and 90°/180° rotations are disallowed because they change sign meaning.
+- *Hybrid and Class Weights:* Combining style-stratified undersampling with Tail augmentation/SMOTE, or setting `class_weight="balanced"` directly in the model.
 
-== Classical Classifiers and Evaluation Protocol
+== Classifiers and Validation Plan
 
-We benchmark scalable classical models suitable for 456+ classes: `LinearSVC` (`dual=True`, One-vs-Rest), `SGD` Linear SVM (hinge loss), `Logistic Regression`, `K-Nearest Neighbors` (Cosine and Euclidean+PCA), `Random Forest`, `Decision Tree`, and `Gaussian Naive Bayes`. Note that standard `SVC(kernel="linear")` uses One-vs-One decomposition, requiring $binom(456, 2) = 103,740$ binary classifiers; replacing it with One-vs-Rest `LinearSVC` / `SGD` yields orders-of-magnitude speedups.
+We test classical models that scale cleanly to 456 classes: `LinearSVC` (One-vs-Rest), `SGD` Linear SVM, `Logistic Regression`, `KNN` (Cosine and PCA-Euclidean), `Random Forest`, `Decision Tree`, and `Gaussian Naive Bayes`. Using One-vs-Rest `LinearSVC` avoids the $binom(456, 2) = 103,740$ binary pairs built internally by standard One-vs-One `SVC`.
 
-Every experiment reports five metrics: *Overall Accuracy*, *Macro-F1*, and bucket-specific *Head F1*, *Medium F1*, and *Tail F1*. The full validation protocol proceeds in two tracks:
-- *Track 1 (In-Domain Long-Tail):* 5-Fold Stratified Cross-Validation reporting `Mean ± Std`, paired with a dedicated `Train / Validation / Test` split to tune `head_cap`, `tail_target`, and regularization `C` without touching the held-out test set.
-- *Track 2 (Cross-Style Stress Test — LOSO):* Training on 9 styles and testing on the 10th unseen style (evaluating both *Real-Only* and *Real + UNC* regimes), applying the best Track 1 balancing strategy and comparing `HOG` against frozen pretrained embeddings.
+We report five metrics in all runs: Overall Accuracy, Macro-F1, Head F1, Medium F1, and Tail F1. The full study runs two tracks:
+- *Track 1 (In-Domain Long-Tail):* 5-Fold Stratified CV (`Mean ± Std`), plus a separate `Train / Val / Test` split to tune `head_cap`, `tail_target`, and `C` without touching the test set.
+- *Track 2 (Cross-Style LOSO):* Training on 9 styles and testing on the held-out 10th style (`Real-Only` vs. `Real + UNC`), comparing `HOG` against frozen embeddings on the same classical models.
 
-= Preliminary Findings and Experimental Roadmap
+= Preliminary Verification Results
 
-To verify our pipeline end-to-end before running the full 5-fold cross-validation suite, we conducted a preliminary v1 benchmark on the 456-class MMM split (80/20 stratified, `HOG` 1,764-d features, `SGD` Linear SVM, `head_cap=120`, `tail_target=25`). Table 2 and Fig. 2 summarize the verified baseline-versus-balanced results.
+To verify the pipeline end-to-end before running full 5-fold cross-validation, we ran an initial 80/20 stratified check on the 456 classes using `HOG` + `SGD` Linear SVM (`head_cap=120`, `tail_target=25`). Table 2 and Fig. 2 show the verified results.
 
 #figure(
   placement: top,
   scope: "parent",
-  image("figures/fig2_track1_preliminary.png", width: 92%),
-  caption: [Preliminary Track 1 comparison (`HOG` + `SGD` Linear SVM, train-only balancing). Cost-sensitive weighting and SMOTE substantially raise Macro-F1 and Tail F1 even when Overall Accuracy decreases slightly.],
+  image("figures/fig2_track1_preliminary.png", width: 90%),
+  caption: [Preliminary Track 1 results (`HOG` + `SGD` Linear SVM, train-only balancing). Class weighting and SMOTE raise Macro-F1 and Tail F1 even when overall accuracy drops slightly.],
 )
 
 #figure(
   placement: auto,
-  caption: [Preliminary Track 1 v1 results (`HOG` + `SGD` Linear SVM, 456 classes, 15,880 images, leakage-free train-only balancing). Best values in *bold*.],
+  caption: [Preliminary Track 1 results (`HOG` + `SGD` Linear SVM, 456 classes, 15,880 images). Best values in *bold*.],
   table(
     columns: (auto, auto, auto, auto, auto, auto),
     inset: 3pt,
     align: (left, right, right, right, right, right),
-    stroke: (x: none, y: 0.4pt + rgb("#adb5bd")),
-    fill: (_, row) => if row == 0 { rgb("#e9ecef") } else { none },
+    stroke: none,
+    table.hline(stroke: 0.8pt),
     [*Strategy*], [*Train $N$*], [*Acc*], [*Mac-F1*], [*Head*], [*Tail*],
+    table.hline(stroke: 0.5pt),
     [`baseline`], [12,704], [0.7941], [0.6595], [0.7845], [0.6491],
     [`class_weight`], [12,704], [0.7736], [0.7206], [0.7731], [0.7231],
     [`under_style`], [8,750], [0.7903], [0.6869], [0.7858], [0.6807],
     [`over_smote`], [18,793], [*0.8016*], [*0.7210*], [0.7809], [*0.7304*],
     [`over_augment`], [18,793], [0.7960], [0.6826], [0.7770], [0.6788],
     [`hybrid_st_aug`], [14,839], [0.7916], [0.6974], [*0.7909*], [0.6871],
+    table.hline(stroke: 0.8pt),
   ),
 )
 
-Three key insights already emerge from these preliminary runs:
-1. *Accuracy hides long-tail gains:* `class_weight` lowers Overall Accuracy by `-2.05%` yet elevates Macro-F1 by `+6.11%` and Tail F1 by `+7.40%`.
-2. *SMOTE vs. Visual Augmentation on HOG:* In feature space, `over_smote` achieves the highest Tail F1 (`0.7304`, `+8.13%` over baseline) and Macro-F1 (`0.7210`), while `hybrid_st_aug` achieves the strongest Head F1 (`0.7909`) and Medium F1 (`0.6744`).
-3. *Efficiency of Style-Stratified Undersampling:* `under_style` cuts training samples by *31%* (12,704 to 8,750) while improving Macro-F1 (`+2.74%`) and Tail F1 (`+3.16%`) with negligible accuracy loss. Furthermore, a reference `LinearSVC` baseline on the same split reaches `0.8580` Accuracy and `0.7742` Macro-F1, confirming strong in-domain classical performance.
+Three patterns stand out from this initial run:
+1. *Accuracy hides Tail gains:* `class_weight` drops overall accuracy by 2.05% while raising Macro-F1 by +6.11% and Tail F1 by +7.40%.
+2. *SMOTE vs. Augmentation:* `over_smote` reaches the top Tail F1 (0.7304, +8.13%) and Macro-F1 (0.7210), whereas `hybrid_st_aug` leads on Head F1 (0.7909) and Medium F1 (0.6744).
+3. *Compact training via style-stratified undersampling:* `under_style` cuts training samples by 31% while raising Macro-F1 (+2.74%) and Tail F1 (+3.16%). On the same split, a reference `LinearSVC` baseline reaches 0.8580 Accuracy and 0.7742 Macro-F1.
 
-In contrast, exploratory Leave-One-Style-Out (LOSO) stress tests using `HOG + PCA(0.90) + Linear SVM` revealed severe cross-style collapse: mean accuracy dropped to `59.50%` and mean Macro-F1 fell to `35.17%`, with the sharpest failures on eroded stone reliefs (`BAH`: `35.83%`) and clean digital fonts (`UNC`: `31.03%`). This stark gap between in-domain (`~86%`) and cross-style (`~35%` Macro-F1) performance motivates our upcoming Track 2 ablation comparing `HOG` against frozen pretrained embeddings on identical classical classifiers.
+By contrast, an exploratory LOSO check with `HOG + PCA(0.90) + Linear SVM` dropped to 59.50% mean accuracy and 35.17% mean Macro-F1, with the sharpest failures on eroded stone (`BAH`: 35.83%) and clean digital fonts (`UNC`: 31.03%). This gap between in-domain and unseen-style scores motivates Track 2.
 
-= Conclusion and Future Work
+= Conclusion and Next Steps
 
-This preliminary paper established a rigorous, leakage-free framework for probing the boundaries of classical ML on long-tailed, multi-style Egyptian hieroglyph classification. Verified initial experiments on MMM confirm that overall accuracy misrepresents rare-class performance and that train-only balancing—particularly SMOTE, cost-sensitive weighting, and style-stratified undersampling—substantially improves Tail F1 (`+3.16%` to `+8.13%`).
+This preliminary paper defines a leakage-free framework to test classical ML limits on long-tailed, multi-style Egyptian hieroglyphs. Early checks on MMM confirm that overall accuracy hides rare-class behavior and that train-only balancing clearly improves Tail F1. Next, we will complete full 5-Fold Stratified CV (`Mean ± Std`) across all classical models with validation-only tuning, run Track 2 LOSO comparing `HOG` against frozen pretrained embeddings (`Real-Only` vs. `Real + UNC`), and analyze top confused Gardiner sign pairs.
 
-In the next phase of this study, we will complete: (1) full 5-Fold Stratified Cross-Validation (`Mean ± Std`) across all classical models with validation-only hyperparameter tuning; (2) Track 2 LOSO evaluation comparing `HOG` against frozen pretrained visual embeddings (`DINOv2` / `ConvNeXt`) under `Real-Only` and `Real + UNC` regimes; and (3) per-sign confusion analysis on visually similar Gardiner pairs.
+#heading(level: 1, numbering: none)[Project Note and AI Utilization]
 
-#heading(level: 1, numbering: none)[Declaration of AI-Assisted Technologies]
-
-During the preparation of this preliminary manuscript, AI-assisted research and writing tools (Semantic Scholar, Consensus, Paperpal, and conversational LLMs) were used strictly for literature discovery, structural organization, and language editing. All experimental pipelines, code verification, quantitative results, and scientific interpretations were reviewed and verified by the authors, who take full responsibility for the content of this work.
+This preliminary study is conducted as a Machine Learning research project at the Faculty of Computers and Information, Mansoura University. During preparation, AI tools were utilized strictly as research aids: Semantic Scholar and Consensus for literature lookup and reference verification, Paperpal for grammar and academic phrasing checks, and conversational AI assistants for structural outlining and editing support. All code, experimental pipelines, reported numbers, and interpretations were verified by the authors, who hold full responsibility for the work.
 
 #show bibliography: set heading(numbering: none)
 #bibliography("references.bib", style: "ieee", title: "References")

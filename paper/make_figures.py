@@ -5,7 +5,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
-out_dir = r"C:\Users\Work\.gemini\antigravity\scratch\mmm-hieroglyph-ml\paper\figures"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+out_dir = os.path.join(BASE_DIR, "figures")
 os.makedirs(out_dir, exist_ok=True)
 
 plt.rcParams.update({
@@ -22,7 +23,10 @@ plt.rcParams.update({
 })
 
 # --- Figure 1: MMM Long-Tail Class Distribution & 10-Style Breakdown ---
-zip_path = r"d:\AB.H\Downloads\MMM (1).zip"
+zip_path = os.environ.get(
+    "MMM_DATA_PATH",
+    os.path.join(os.path.dirname(BASE_DIR), "data", "MMM.zip"),
+)
 label_counts = Counter()
 style_counts = Counter()
 

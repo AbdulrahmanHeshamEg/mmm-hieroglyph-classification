@@ -16,9 +16,12 @@ data/
 *.pt
 *.pth
 
-# Experiment outputs (keep tracked summary logs in docs/)
+# Experiment outputs (keep curated tables in docs/results.md)
 outputs/
 *.log
+
+# Internal working notes (never pushed to public repo)
+.agent_notes/
 
 # OS
 .DS_Store

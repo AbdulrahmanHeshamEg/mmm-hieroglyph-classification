@@ -6,8 +6,8 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class ProjectConfig:
-    # Default dataset source (can be a .zip file or an extracted MMM directory)
-    default_data_path: Path = Path(r"d:\AB.H\Downloads\MMM (1).zip")
+    # Default dataset source (zip archive or extracted MMM directory)
+    default_data_path: Path = Path("data/MMM.zip")
     output_dir: Path = Path("outputs")
 
     # Reproducibility
