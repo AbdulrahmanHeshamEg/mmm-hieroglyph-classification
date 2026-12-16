@@ -24,6 +24,21 @@ All experiments below were run on the MMM dataset (`15,880` images / `456` class
 | `undersample_style` | 0.7685 ± 0.0030 | 0.6927 ± 0.0182 | 0.7538 ± 0.0102 | 0.6519 ± 0.0206 | 0.6910 ± 0.0275 |
 | `oversample_smote` | 0.7542 ± 0.0050 | 0.6220 ± 0.0261 | 0.7415 ± 0.0053 | 0.6543 ± 0.0283 | 0.5971 ± 0.0383 |
 
+### `random_forest` (`100` trees, `max_depth=30`)
+
+| Strategy | Avg Train | Overall Acc | Macro-F1 | Head F1 (`50+`) | Medium F1 (`20–49`) | Tail F1 (`5–19`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `baseline` | 12,704 | 0.7754 ± 0.0030 | 0.6314 ± 0.0180 | 0.7680 ± 0.0079 | 0.5687 ± 0.0162 | 0.6221 ± 0.0259 |
+| `class_weight_balanced` | 12,704 | 0.4828 ± 0.0143 | 0.4312 ± 0.0210 | 0.4932 ± 0.0266 | 0.3077 ± 0.0165 | 0.4452 ± 0.0280 |
+| `undersample_style` | 8,749 | **0.7960 ± 0.0060** | 0.6732 ± 0.0164 | 0.7641 ± 0.0148 | **0.6354 ± 0.0087** | 0.6662 ± 0.0206 |
+| **`oversample_smote`** | 18,797 | 0.7870 ± 0.0034 | **0.7013 ± 0.0132** | **0.7719 ± 0.0111** | 0.5478 ± 0.0173 | **0.7198 ± 0.0188** |
+
+### `decision_tree` (`max_depth=25`)
+
+| Strategy | Overall Acc | Macro-F1 | Head F1 (`50+`) | Medium F1 (`20–49`) | Tail F1 (`5–19`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `baseline` | 0.4542 ± 0.0061 | 0.1514 ± 0.0044 | 0.4521 ± 0.0114 | 0.1923 ± 0.0071 | 0.0965 ± 0.0054 |
+
 ### `sgd_svm` (`L2 + Hinge Loss`, single 80/20 stratified split)
 
 | Strategy | Train Samples | Overall Acc | Macro-F1 | Head F1 (`50+`) | Medium F1 (`20–49`) | Tail F1 (`5–19`) |
