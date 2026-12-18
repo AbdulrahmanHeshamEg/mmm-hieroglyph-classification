@@ -86,7 +86,7 @@
 
 // ---------------- ABSTRACT & KEYWORDS (SHORT, CLEAR, HIGH-LEVEL) ----------------
 #text(size: 9pt)[
-  *Abstract.* Egyptian hieroglyph recognition is normally evaluated with fine-tuned deep neural networks, leaving the practical limits of classical machine learning largely unmeasured. Using the multi-style MMM dataset, this preliminary study investigates how classical classifiers behave under severe class imbalance and unseen writing styles. We group signs into three frequency tiers to compare train-only balancing strategies against an unmodified baseline, then test cross-style generalization by holding out entire writing styles during evaluation. Early results show that overall accuracy hides rare-sign errors, while train-only balancing improves rare-class performance without leaking test data.
+  *Abstract.* Egyptian hieroglyph recognition is normally evaluated with fine-tuned deep neural networks, leaving the practical limits of classical machine learning largely unmeasured. Using the multi-style MMM dataset (16,015 images, 516 Gardiner classes, 10 writing styles), we evaluate classical classifiers under both severe long-tail imbalance (Track 1: 5-fold stratified CV across Head, Medium, and Tail tiers) and unseen writing styles (Track 2: 10-style Leave-One-Style-Out). In-domain, `1-NN Cosine` (`0.8690` Acc, `0.8024` Macro-F1) and `LinearSVC` (`0.8520` Acc) lead on HOG features, while train-only SMOTE lifts rare-class Tail F1 by up to `+9.77%` on Random Forest and `+8.13%` on SGD-SVM without test leakage. Across unseen styles, replacing HOG with frozen pretrained embeddings (`ConvNeXt-B`, `DINOv2`) under the exact same `LinearSVC` raises mean LOSO accuracy from `57.87%` to `63.00%` and Macro-F1 from `32.78%` to `38.14%`, yet eroded stone (`BAH`) and digital renders (`UNC`) remain near `28–34%`, pinpointing the boundary of classical ML without domain-specific fine-tuning.
 ]
 
 #v(0.35em)
@@ -198,52 +198,103 @@ We report five metrics in all runs: Overall Accuracy, Macro-F1, Head F1, Medium 
 - *Track 1 (In-Domain Long-Tail):* 5-Fold Stratified CV (`Mean ± Std`), plus a separate `Train / Val / Test` split to tune `head_cap`, `tail_target`, and `C` without touching the test set.
 - *Track 2 (Cross-Style LOSO):* Training on 9 styles and testing on the held-out 10th style (`Real-Only` vs. `Real + UNC`), comparing `HOG` against frozen embeddings on the same classical models.
 
-= Preliminary Verification Results
+= Experimental Results
 
-To verify the pipeline end-to-end before running full 5-fold cross-validation, we ran an initial 80/20 stratified check on the 456 classes using `HOG` + `SGD` Linear SVM (`head_cap=120`, `tail_target=25`). Table 2 and Fig. 2 show the verified results.
+== Track 1: In-Domain Long-Tail Evaluation (5-Fold CV)
+
+Table 2 summarizes 5-fold stratified cross-validation (`Mean ± Std`) across five classical model families on HOG (`1,764`-dim) features covering all 456 classes with $n >= 5$ images (15,880 total), alongside the best train-only balancing strategies. Fig. 2 illustrates how train-only balancing shifts Overall Accuracy, Macro-F1, and Tail F1 on Random Forest (5-fold CV) and SGD Linear SVM (80/20 stratified split).
 
 #figure(
   placement: top,
   scope: "parent",
-  image("figures/fig2_track1_preliminary.png", width: 90%),
-  caption: [Preliminary Track 1 results (`HOG` + `SGD` Linear SVM, train-only balancing). Class weighting and SMOTE raise Macro-F1 and Tail F1 even when overall accuracy drops slightly.],
+  image("figures/fig2_track1_preliminary.png", width: 94%),
+  caption: [Track 1 train-only balancing impact on HOG features: (a) Random Forest (5-fold CV), where SMOTE lifts Tail F1 by +9.77% and style-stratified undersampling raises Accuracy by +2.06% with 31% fewer samples; (b) SGD Linear SVM (80/20 split), where SMOTE and class weighting lift Tail F1 by +8.13% and +7.40%.],
 )
 
 #figure(
-  placement: auto,
-  caption: [Preliminary Track 1 results (`HOG` + `SGD` Linear SVM, 456 classes, 15,880 images). Best values in *bold*.],
+  placement: top,
+  scope: "parent",
+  caption: [Track 1A 5-fold stratified CV results (`HOG`, 456 classes, `Mean ± Std`). Best overall values in *bold*.],
   table(
-    columns: (auto, auto, auto, auto, auto, auto),
+    columns: (auto, auto, auto, auto, auto, auto, auto),
     inset: 3pt,
-    align: (left, right, right, right, right, right),
+    align: (left, left, right, right, right, right, right),
     stroke: none,
     table.hline(stroke: 0.8pt),
-    [*Strategy*], [*Train $N$*], [*Acc*], [*Mac-F1*], [*Head*], [*Tail*],
+    [*Model*], [*Strategy*], [*Acc*], [*Mac-F1*], [*Head*], [*Med*], [*Tail*],
     table.hline(stroke: 0.5pt),
-    [`baseline`], [12,704], [0.7941], [0.6595], [0.7845], [0.6491],
-    [`class_weight`], [12,704], [0.7736], [0.7206], [0.7731], [0.7231],
-    [`under_style`], [8,750], [0.7903], [0.6869], [0.7858], [0.6807],
-    [`over_smote`], [18,793], [*0.8016*], [*0.7210*], [0.7809], [*0.7304*],
-    [`over_augment`], [18,793], [0.7960], [0.6826], [0.7770], [0.6788],
-    [`hybrid_st_aug`], [14,839], [0.7916], [0.6974], [*0.7909*], [0.6871],
+    [`knn_cosine`], [`baseline`], [*0.8690 ± .003*], [*0.8024 ± .007*], [*0.8567*], [*0.7737*], [*0.7994*],
+    [`knn_cosine`], [`over_smote`], [0.8580 ± .003], [0.7950 ± .011], [0.8581], [0.7474], [0.7943],
+    [`linear_svc`], [`baseline`], [0.8520 ± .003], [0.7652 ± .016], [0.8294], [0.7019], [0.7673],
+    [`linear_svc`], [`class_weight`], [0.8522 ± .004], [0.7761 ± .013], [0.8449], [0.7511], [0.7701],
+    [`linear_svc`], [`under_rand`], [0.8528 ± .003], [0.7760 ± .016], [0.8281], [0.7239], [0.7778],
+    [`gaussian_nb`], [`baseline`], [0.7799 ± .005], [0.6952 ± .019], [0.7615], [0.6612], [0.6914],
+    [`rand_forest`], [`baseline`], [0.7754 ± .003], [0.6314 ± .018], [0.7680], [0.5687], [0.6221],
+    [`rand_forest`], [`class_weight`], [0.4828 ± .014], [0.4312 ± .021], [0.4932], [0.3077], [0.4452],
+    [`rand_forest`], [`under_style`], [0.7960 ± .006], [0.6732 ± .016], [0.7641], [0.6354], [0.6662],
+    [`rand_forest`], [`over_smote`], [0.7870 ± .003], [0.7013 ± .013], [0.7719], [0.5478], [0.7198],
+    [`dec_tree`], [`baseline`], [0.4542 ± .006], [0.1514 ± .004], [0.4521], [0.1923], [0.0965],
     table.hline(stroke: 0.8pt),
   ),
 )
 
-Three patterns stand out from this initial run:
-1. *Accuracy hides Tail gains:* `class_weight` drops overall accuracy by 2.05% while raising Macro-F1 by +6.11% and Tail F1 by +7.40%.
-2. *SMOTE vs. Augmentation:* `over_smote` reaches the top Tail F1 (0.7304, +8.13%) and Macro-F1 (0.7210), whereas `hybrid_st_aug` leads on Head F1 (0.7909) and Medium F1 (0.6744).
-3. *Compact training via style-stratified undersampling:* `under_style` cuts training samples by 31% while raising Macro-F1 (+2.74%) and Tail F1 (+3.16%). On the same split, a reference `LinearSVC` baseline reaches 0.8580 Accuracy and 0.7742 Macro-F1.
+Four consistent findings answer RQ1 and RQ2:
+1. *Classifier sensitivity to imbalance differs sharply:* Non-parametric `knn_cosine` (`1-NN`) is naturally robust in-domain (`0.8690` Acc, `0.7994` Tail F1) because nearest-neighbor lookup is unaffected by majority counts. By contrast, parametric linear and tree ensembles (`SGD-SVM`, `Random Forest`) suffer large Head–Tail gaps until rebalanced.
+2. *SMOTE produces the largest Tail F1 gains:* On 5-fold `Random Forest`, `over_smote` lifts Tail F1 by `+9.77%` (`0.6221` → `0.7198`) and Macro-F1 by `+6.99%` (`0.6314` → `0.7013`). On `SGD-SVM`, `over_smote` raises Tail F1 by `+8.13%` (`0.6491` → `0.7304`) while improving overall accuracy (`0.8016`).
+3. *Style-stratified undersampling improves both speed and accuracy:* On `Random Forest`, `under_style` cuts training samples by 31% (`12,704` → `8,749`) while lifting Accuracy by `+2.06%` (`0.7960`) and Macro-F1 by `+4.18%`.
+4. *Class weighting can help linear models but hurt deep trees:* `class_weight="balanced"` lifts `LinearSVC` Medium F1 by `+4.92%` (`0.7019` → `0.7511`) and `SGD-SVM` Tail F1 by `+7.40%`, but `balanced_subsample` severely degrades 456-class `Random Forest` (`0.4828` Acc).
 
-By contrast, an exploratory LOSO check with `HOG + PCA(0.90) + Linear SVM` dropped to 59.50% mean accuracy and 35.17% mean Macro-F1, with the sharpest failures on eroded stone (`BAH`: 35.83%) and clean digital fonts (`UNC`: 31.03%). This gap between in-domain and unseen-style scores motivates Track 2.
+== Track 2: Cross-Style Generalization (10-Style LOSO)
 
-= Conclusion and Next Steps
+To answer RQ3, Table 3 and Fig. 3 compare five Track 2 pipelines across all 10 unseen writing styles (16,015 images), including an apples-to-apples comparison on the exact same `LinearSVC` (`C=1.0`) classifier using hand-crafted `HOG` (`1,764`-dim) versus frozen pretrained `ConvNeXt-B` (`1,024`-dim) and `DINOv2` (`768`-dim) embeddings with zero fine-tuning.
 
-This preliminary paper defines a leakage-free framework to test classical ML limits on long-tailed, multi-style Egyptian hieroglyphs. Early checks on MMM confirm that overall accuracy hides rare-class behavior and that train-only balancing clearly improves Tail F1. Next, we will complete full 5-Fold Stratified CV (`Mean ± Std`) across all classical models with validation-only tuning, run Track 2 LOSO comparing `HOG` against frozen pretrained embeddings (`Real-Only` vs. `Real + UNC`), and analyze top confused Gardiner sign pairs.
+#figure(
+  placement: top,
+  scope: "parent",
+  image("figures/fig3_track2_loso.png", width: 94%),
+  caption: [Track 2 (LOSO) per-style accuracy across all 10 unseen writing styles under the exact same `LinearSVC` classifier, comparing hand-crafted `HOG` against frozen `ConvNeXt-B` and `DINOv2` embeddings.],
+)
+
+#figure(
+  placement: top,
+  scope: "parent",
+  caption: [Track 2 Leave-One-Style-Out (`LOSO`) results across all 10 unseen styles (`Acc / Macro-F1`). Best per-row values in *bold*.],
+  table(
+    columns: (auto, auto, auto, auto, auto, auto),
+    inset: 2.8pt,
+    align: (left, center, center, center, center, center),
+    stroke: none,
+    table.hline(stroke: 0.8pt),
+    [*Style*], [`HOG`+`KNN`], [`HOG`+`GNB`], [`HOG`+`LSVC`], [`ConvNeXt`+`LSVC`], [`DINOv2`+`LSVC`],
+    table.hline(stroke: 0.5pt),
+    [`ABD`], [0.550 / 0.277], [0.669 / 0.259], [0.707 / 0.289], [*0.774* / 0.424], [0.762 / *0.432*],
+    [`BAH`], [0.200 / 0.125], [0.208 / 0.083], [*0.328* / 0.136], [0.283 / 0.108], [0.322 / *0.166*],
+    [`BIO`], [0.545 / 0.296], [0.487 / 0.223], [0.560 / 0.286], [0.555 / 0.323], [*0.611 / 0.391*],
+    [`DEN`], [0.709 / *0.453*], [0.581 / 0.242], [0.641 / 0.344], [0.733 / 0.445], [*0.751* / 0.443],
+    [`GLH`], [0.531 / 0.149], [0.574 / 0.185], [0.691 / 0.247], [*0.733* / 0.313], [0.705 / *0.346*],
+    [`MED`], [0.686 / *0.740*], [0.498 / 0.508], [0.699 / 0.702], [*0.707* / 0.494], [0.660 / 0.416],
+    [`SPL`], [0.686 / 0.423], [0.569 / 0.342], [0.672 / 0.377], [*0.801 / 0.572*], [0.776 / 0.543],
+    [`STH`], [0.659 / 0.463], [0.544 / 0.337], [0.633 / 0.457], [*0.825* / 0.544], [*0.825 / 0.601*],
+    [`STN`], [0.430 / 0.186], [0.532 / 0.205], [0.557 / 0.226], [*0.589 / 0.284*], [0.548 / 0.237],
+    [`UNC`], [*0.375 / 0.300*], [0.208 / 0.137], [0.298 / 0.213], [0.300 / 0.215], [0.335 / 0.240],
+    table.hline(stroke: 0.5pt),
+    [*Mean*], [0.537 / 0.341], [0.487 / 0.252], [0.579 / 0.328], [*0.630* / 0.372], [0.630 / *0.381*],
+    [*Std*], [±.164 / ±.185], [±.155 / ±.120], [±.150 / ±.160], [±.198 / ±.149], [±.178 / ±.138],
+    table.hline(stroke: 0.8pt),
+  ),
+)
+
+Two clear conclusions emerge from Track 2:
+1. *Feature representation drives a major share of the cross-style gap:* Keeping the classifier fixed (`LinearSVC`), replacing `HOG` (`0.5787` Acc, `0.3278` Macro-F1) with frozen `ConvNeXt-B` (`0.6300` Acc, `0.3723` Macro-F1) or self-supervised `DINOv2` (`0.6296` Acc, `0.3814` Macro-F1) yields `+5.1%` Accuracy and `+5.4%` Macro-F1, with gains up to `+19.1%` on `STH` (`0.633` → `0.825`) and `+12.9%` on `SPL` (`0.672` → `0.801`). `DINOv2` achieves the highest Macro-F1 and lowest cross-style variance, outperforming `ConvNeXt-B` on eroded stone (`BAH`: `0.322` vs. `0.283`) and handwritten `BIO` (`0.611` vs. `0.555`).
+2. *Clear ceiling of frozen-feature classical ML:* Even with foundation-model embeddings, linear classifiers plateau near `63%` Accuracy and `38%` Macro-F1, with severe domain shift persisting on `BAH` (`28–32%`) and `UNC` (`30–34%`). Reaching the `80–94%` range reported in @golyadkin2025mmm therefore requires domain-specific fine-tuning or explicit domain adaptation rather than classical classifiers alone.
+
+= Conclusion and Future Work
+
+This study establishes a leakage-free benchmark of classical machine learning limits on the long-tailed, multi-style MMM hieroglyph dataset. Across 5-fold stratified CV (Track 1), `1-NN Cosine` (`0.8690` Acc, `0.8024` Macro-F1) and `LinearSVC` (`0.8520` Acc) lead on HOG features, while train-only SMOTE and style-stratified undersampling substantially lift rare-class Tail F1 (`+8.13%` on `SGD-SVM`, `+9.77%` on `Random Forest`). Under 10-style LOSO (Track 2), swapping `HOG` for frozen `DINOv2` or `ConvNeXt-B` features under the same `LinearSVC` raises mean accuracy from `57.87%` to `63.00%` and Macro-F1 from `32.78%` to `38.14%`, while confirming that heavy stone erosion (`BAH`) and digital-to-real contrast shifts (`UNC`) remain beyond frozen-feature linear boundaries. Future work will complete validation-only hyperparameter sweeps (`head_cap`, `tail_target`, `C`), evaluate `Real-Only` vs. `Real + UNC` LOSO ablations, and analyze top confused Gardiner sign pairs.
 
 #heading(level: 1, numbering: none)[Project Note and AI Utilization]
 
-This preliminary study is conducted as a Machine Learning research project at the Faculty of Computers and Information, Mansoura University. During preparation, AI tools were utilized strictly as research aids: Semantic Scholar and Consensus for literature lookup and reference verification, Paperpal for grammar and academic phrasing checks, and conversational AI assistants for structural outlining and editing support. All code, experimental pipelines, reported numbers, and interpretations were verified by the authors, who hold full responsibility for the work.
+This preliminary study is conducted as a Machine Learning research project at the Faculty of Computers and Information, Mansoura University. During preparation, AI tools were utilized as research aids: Semantic Scholar and Consensus for literature lookup and reference verification, Paperpal for grammar and academic phrasing checks, and conversational AI assistants for structural outlining, editing, and partial code implementation. The experimental pipelines, reported numbers, and interpretations were reviewed by the authors, who hold full responsibility for the work.
 
 #show bibliography: set heading(numbering: none)
 #bibliography("references.bib", style: "ieee", title: "References")

@@ -48,7 +48,6 @@ ranks = np.arange(1, len(counts_sorted) + 1)
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.75), dpi=300, gridspec_kw={"width_ratios": [1.25, 1.0]})
 
-# Panel A: Long-tail curve (log scale)
 ax1.plot(ranks, counts_sorted, color="#1f3b5c", linewidth=1.6)
 ax1.fill_between(ranks, counts_sorted, 1, where=[c >= 50 for c in counts_sorted], color="#2a6f97", alpha=0.30, label="Head (50+, 53 cls)")
 ax1.fill_between(ranks, counts_sorted, 1, where=[20 <= c < 50 for c in counts_sorted], color="#e09f3e", alpha=0.35, label="Medium (20-49, 65 cls)")
@@ -67,12 +66,11 @@ ax1.set_title("(a) Long-Tail Class Distribution (516 Classes)", fontweight="bold
 ax1.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7.2)
 ax1.grid(axis="y", linestyle=":", alpha=0.45)
 
-# Panel B: 10 Styles grouped by medium
 style_order = ["GLH", "STN", "BAH", "ABD", "SPL", "BIO", "STH", "UNC", "MED", "DEN"]
 media_colors = {
-    "GLH": "#8d5b4c", "STN": "#8d5b4c", "BAH": "#8d5b4c",  # Physical/Stone
-    "ABD": "#2a6f97", "SPL": "#2a6f97", "BIO": "#2a6f97", "STH": "#2a6f97",  # Handwritten
-    "UNC": "#3a7d44", "MED": "#3a7d44", "DEN": "#3a7d44",  # Printed/Digital
+    "GLH": "#8d5b4c", "STN": "#8d5b4c", "BAH": "#8d5b4c",
+    "ABD": "#2a6f97", "SPL": "#2a6f97", "BIO": "#2a6f97", "STH": "#2a6f97",
+    "UNC": "#3a7d44", "MED": "#3a7d44", "DEN": "#3a7d44",
 }
 vals = [style_counts[s] for s in style_order]
 cols = [media_colors[s] for s in style_order]
@@ -99,43 +97,90 @@ fig1_path = os.path.join(out_dir, "fig1_dataset_distribution.png")
 plt.savefig(fig1_path, dpi=300, bbox_inches="tight")
 plt.close()
 
-# --- Figure 2: Preliminary Track 1 Results (Overall Acc vs Macro-F1 vs Tail F1) ---
-strategies = [
-    "Baseline",
-    "Class\nWeights",
-    "Style\nUndersamp.",
-    "SMOTE\n(Tail)",
-    "Safe Aug.\n(Tail)",
-    "Hybrid\n(Style+Aug)",
-]
-overall_acc = [0.7941, 0.7736, 0.7903, 0.8016, 0.7960, 0.7916]
-macro_f1 = [0.6595, 0.7206, 0.6869, 0.7210, 0.6826, 0.6974]
-tail_f1 = [0.6491, 0.7231, 0.6807, 0.7304, 0.6788, 0.6871]
+# --- Figure 2: Track 1 Imbalance Handling (RandomForest 5-Fold CV & SGD-SVM) ---
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.65), dpi=300)
 
-x = np.arange(len(strategies))
-width = 0.25
+# Panel A: RandomForest 5-Fold CV
+rf_strats = ["Baseline", "Class\nWeight", "Style\nUnder.", "SMOTE\n(Tail)"]
+rf_acc = [0.7754, 0.4828, 0.7960, 0.7870]
+rf_mf1 = [0.6314, 0.4312, 0.6732, 0.7013]
+rf_tail = [0.6221, 0.4452, 0.6662, 0.7198]
+x1 = np.arange(len(rf_strats))
+w = 0.25
 
-fig, ax = plt.subplots(figsize=(6.8, 2.65), dpi=300)
-b1 = ax.bar(x - width, overall_acc, width, label="Overall Accuracy", color="#1f3b5c")
-b2 = ax.bar(x, macro_f1, width, label="Macro-F1 (456 Classes)", color="#e09f3e")
-b3 = ax.bar(x + width, tail_f1, width, label="Tail F1 (5-19 Samples)", color="#c1121f")
-
-for bars_group in (b1, b2, b3):
-    for b in bars_group:
+for offset, vals_g, lbl, col in [
+    (-w, rf_acc, "Overall Acc", "#1f3b5c"),
+    (0.0, rf_mf1, "Macro-F1", "#e09f3e"),
+    (w, rf_tail, "Tail F1", "#c1121f"),
+]:
+    bs = ax1.bar(x1 + offset, vals_g, w, label=lbl, color=col)
+    for b in bs:
         h = b.get_height()
-        ax.text(b.get_x() + b.get_width() / 2, h + 0.008, f"{h:.2f}", ha="center", va="bottom", fontsize=6.8)
+        ax1.text(b.get_x() + b.get_width() / 2, h + 0.01, f"{h:.2f}", ha="center", va="bottom", fontsize=6.4)
 
-ax.set_ylim(0.55, 0.87)
-ax.set_xticks(x)
-ax.set_xticklabels(strategies)
-ax.set_ylabel("Score")
-ax.set_title("Preliminary Track 1 (HOG + SGD Linear SVM): Accuracy vs. Macro-F1 and Tail F1", fontweight="bold")
-ax.legend(loc="upper right", ncol=3, frameon=True, framealpha=0.9, fontsize=7.5)
-ax.grid(axis="y", linestyle=":", alpha=0.45)
+ax1.set_ylim(0.35, 0.88)
+ax1.set_xticks(x1)
+ax1.set_xticklabels(rf_strats)
+ax1.set_ylabel("Score")
+ax1.set_title("(a) Random Forest (5-Fold CV)", fontweight="bold")
+ax1.grid(axis="y", linestyle=":", alpha=0.45)
 
-plt.tight_layout(pad=0.6)
+# Panel B: SGD-SVM (80/20 Stratified)
+sgd_strats = ["Base.", "Class\nWt.", "Style\nUnder.", "SMOTE", "Safe\nAug.", "Hybrid"]
+sgd_acc = [0.7941, 0.7736, 0.7903, 0.8016, 0.7960, 0.7916]
+sgd_mf1 = [0.6595, 0.7206, 0.6869, 0.7210, 0.6826, 0.6974]
+sgd_tail = [0.6491, 0.7231, 0.6807, 0.7304, 0.6788, 0.6871]
+x2 = np.arange(len(sgd_strats))
+
+for offset, vals_g, lbl, col in [
+    (-w, sgd_acc, "Overall Acc", "#1f3b5c"),
+    (0.0, sgd_mf1, "Macro-F1", "#e09f3e"),
+    (w, sgd_tail, "Tail F1", "#c1121f"),
+]:
+    bs = ax2.bar(x2 + offset, vals_g, w, label=lbl, color=col)
+    for b in bs:
+        h = b.get_height()
+        ax2.text(b.get_x() + b.get_width() / 2, h + 0.008, f"{h:.2f}", ha="center", va="bottom", fontsize=6.0)
+
+ax2.set_ylim(0.55, 0.88)
+ax2.set_xticks(x2)
+ax2.set_xticklabels(sgd_strats)
+ax2.set_title("(b) SGD Linear SVM (80/20 Split)", fontweight="bold")
+ax2.grid(axis="y", linestyle=":", alpha=0.45)
+
+handles, labels = ax1.get_legend_handles_labels()
+fig.legend(handles, labels, loc="upper center", ncol=3, frameon=True, framealpha=0.95, fontsize=7.5, bbox_to_anchor=(0.5, 1.03))
+plt.tight_layout(rect=[0, 0, 1, 0.94], pad=0.6)
 fig2_path = os.path.join(out_dir, "fig2_track1_preliminary.png")
 plt.savefig(fig2_path, dpi=300, bbox_inches="tight")
 plt.close()
 
-print("Generated:", fig1_path, fig2_path)
+# --- Figure 3: Track 2 LOSO Comparison (HOG vs ConvNeXt-B vs DINOv2 on LinearSVC) ---
+styles = ["ABD", "BAH", "BIO", "DEN", "GLH", "MED", "SPL", "STH", "STN", "UNC", "Mean"]
+hog_acc = [0.7071, 0.3278, 0.5597, 0.6413, 0.6906, 0.6994, 0.6723, 0.6332, 0.5574, 0.2980, 0.5787]
+cnx_acc = [0.7743, 0.2833, 0.5554, 0.7325, 0.7333, 0.7073, 0.8010, 0.8246, 0.5890, 0.2998, 0.6300]
+dino_acc = [0.7617, 0.3222, 0.6114, 0.7511, 0.7055, 0.6597, 0.7762, 0.8246, 0.5480, 0.3354, 0.6296]
+
+x3 = np.arange(len(styles))
+w3 = 0.26
+
+fig, ax = plt.subplots(figsize=(7.2, 2.7), dpi=300)
+ax.bar(x3 - w3, hog_acc, w3, label="HOG (1,764-dim) + LinearSVC", color="#6c757d")
+ax.bar(x3, cnx_acc, w3, label="ConvNeXt-B (Frozen, 1,024-dim) + LinearSVC", color="#2a6f97")
+ax.bar(x3 + w3, dino_acc, w3, label="DINOv2 (Frozen, 768-dim) + LinearSVC", color="#c1121f")
+
+ax.axvline(9.5, color="#333333", linestyle="--", linewidth=0.8, alpha=0.7)
+ax.set_ylim(0.0, 0.96)
+ax.set_xticks(x3)
+ax.set_xticklabels(styles)
+ax.set_ylabel("Unseen-Style Accuracy")
+ax.set_title("Track 2 (LOSO): Hand-Crafted HOG vs. Frozen Pretrained Embeddings on LinearSVC", fontweight="bold")
+ax.legend(loc="upper right", ncol=3, frameon=True, framealpha=0.92, fontsize=6.9)
+ax.grid(axis="y", linestyle=":", alpha=0.45)
+
+plt.tight_layout(pad=0.6)
+fig3_path = os.path.join(out_dir, "fig3_track2_loso.png")
+plt.savefig(fig3_path, dpi=300, bbox_inches="tight")
+plt.close()
+
+print("Generated:", fig1_path, fig2_path, fig3_path)
