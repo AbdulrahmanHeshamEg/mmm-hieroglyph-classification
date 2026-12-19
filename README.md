@@ -51,5 +51,3 @@ python experiments/run_track1_tuning.py --data data/MMM.zip --model linear_svc -
 # Track 2: Leave-One-Style-Out cross-style evaluation
 python experiments/run_track2_loso.py --data data/MMM.zip --model linear_svc --strategy oversample_smote --features hog
 ```
-
-For GPU-accelerated embedding extraction in Track 2, open [`notebooks/MMM_Hieroglyph_ML_Experiments.ipynb`](notebooks/MMM_Hieroglyph_ML_Experiments.ipynb) in Google Colab.
