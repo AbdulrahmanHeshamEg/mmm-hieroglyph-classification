@@ -16,7 +16,8 @@ Empirical evaluation of classical machine learning classifiers on the **Mystic M
 │   ├── features.md         # Grayscale preprocessing, HOG, Raw+PCA, frozen embeddings
 │   ├── imbalance.md        # Train-only resampling and hieroglyph-safe augmentation
 │   ├── evaluation.md       # Classifiers, 5-fold CV, Train/Val/Test, LOSO protocol
-│   └── results.md          # Verified benchmark tables
+│   ├── results.md          # Verified benchmark tables
+│   └── project_log.md      # Project evolution, technical decisions, and milestones
 ├── src/
 │   ├── config.py           # Thresholds, HOG parameters, random seeds
 │   ├── data_loader.py      # Zip/directory manifest builder and image reader
